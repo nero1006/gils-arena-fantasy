@@ -1,0 +1,111 @@
+{
+  "season": "2026-27",
+  "espn_season_year": 2027,
+  "top_n_count": 5,
+  "teams": [
+    {
+      "manager": "Evan Turner",
+      "players": [
+        { "pick": "1.01", "name": "Jayson Tatum" },
+        { "pick": "2.08", "name": "Kevin Durant" },
+        { "pick": "3.01", "name": "Josh Giddey" },
+        { "pick": "4.08", "name": "Jalen Williams" },
+        { "pick": "5.01", "name": "LeBron James" },
+        { "pick": "6.08", "name": "Damian Lillard" },
+        { "pick": "7.01", "name": "Trey Murphy III", "aliases": ["Trey Murphy"] },
+        { "pick": "8.08", "name": "Paul George" }
+      ]
+    },
+    {
+      "manager": "Iman Shumpert",
+      "players": [
+        { "pick": "1.02", "name": "Victor Wembanyama" },
+        { "pick": "2.07", "name": "Kawhi Leonard" },
+        { "pick": "3.02", "name": "Ace Bailey" },
+        { "pick": "4.07", "name": "Caleb Wilson" },
+        { "pick": "5.02", "name": "Darius Acuff Jr.", "aliases": ["Darius Acuff"] },
+        { "pick": "6.07", "name": "Aday Mara" },
+        { "pick": "7.02", "name": "Darius Garland" },
+        { "pick": "8.07", "name": "Brandon Miller" }
+      ]
+    },
+    {
+      "manager": "Brendan Haywood",
+      "players": [
+        { "pick": "1.03", "name": "Nikola Jokic" },
+        { "pick": "2.06", "name": "Tyrese Maxey" },
+        { "pick": "3.03", "name": "Jalen Brunson" },
+        { "pick": "4.06", "name": "Paolo Banchero" },
+        { "pick": "5.03", "name": "James Harden" },
+        { "pick": "6.06", "name": "Domantas Sabonis" },
+        { "pick": "7.03", "name": "Zion Williamson" },
+        { "pick": "8.06", "name": "Pascal Siakam" }
+      ]
+    },
+    {
+      "manager": "Gilbert Arenas",
+      "players": [
+        { "pick": "1.04", "name": "Luka Doncic" },
+        { "pick": "2.05", "name": "Cooper Flagg" },
+        { "pick": "3.04", "name": "Scottie Barnes" },
+        { "pick": "4.05", "name": "Anthony Davis" },
+        { "pick": "5.04", "name": "Jamal Murray" },
+        { "pick": "6.05", "name": "Kyrie Irving" },
+        { "pick": "7.04", "name": "Alex Sarr", "aliases": ["Alexandre Sarr"] },
+        { "pick": "8.05", "name": "Darryn Peterson" }
+      ]
+    },
+    {
+      "manager": "Baron Davis",
+      "players": [
+        { "pick": "1.05", "name": "Shai Gilgeous-Alexander" },
+        { "pick": "2.04", "name": "Donovan Mitchell" },
+        { "pick": "3.05", "name": "Trae Young" },
+        { "pick": "4.04", "name": "Amen Thompson" },
+        { "pick": "5.05", "name": "Alperen Sengun" },
+        { "pick": "6.04", "name": "Jaylen Brown" },
+        { "pick": "7.05", "name": "Walker Kessler" },
+        { "pick": "8.04", "name": "Jaden McDaniels" }
+      ]
+    },
+    {
+      "manager": "DeMarcus Cousins",
+      "players": [
+        { "pick": "1.06", "name": "Anthony Edwards" },
+        { "pick": "2.03", "name": "LaMelo Ball" },
+        { "pick": "3.06", "name": "Deni Avdija" },
+        { "pick": "4.03", "name": "Devin Booker" },
+        { "pick": "5.06", "name": "Kon Knueppel" },
+        { "pick": "6.03", "name": "Lauri Markkanen" },
+        { "pick": "7.06", "name": "Ivica Zubac" },
+        { "pick": "8.03", "name": "Stephon Castle" }
+      ]
+    },
+    {
+      "manager": "Danny Green",
+      "players": [
+        { "pick": "1.07", "name": "Giannis Antetokounmpo" },
+        { "pick": "2.02", "name": "Tyrese Haliburton" },
+        { "pick": "3.07", "name": "Austin Reaves" },
+        { "pick": "4.02", "name": "Jalen Duren" },
+        { "pick": "5.07", "name": "OG Anunoby", "aliases": ["O.G. Anunoby"] },
+        { "pick": "6.02", "name": "Bam Adebayo" },
+        { "pick": "7.07", "name": "Michael Porter Jr.", "aliases": ["Michael Porter"] },
+        { "pick": "8.02", "name": "Mikal Bridges" }
+      ]
+    },
+    {
+      "manager": "Nick Young",
+      "players": [
+        { "pick": "1.08", "name": "Cade Cunningham" },
+        { "pick": "2.01", "name": "Jalen Johnson" },
+        { "pick": "3.08", "name": "Karl-Anthony Towns" },
+        { "pick": "4.01", "name": "Stephen Curry" },
+        { "pick": "5.08", "name": "Evan Mobley" },
+        { "pick": "6.01", "name": "Derrick White" },
+        { "pick": "7.08", "name": "Chet Holmgren" },
+        { "pick": "8.01", "name": "Dyson Daniels" }
+      ]
+    }
+  ]
+}

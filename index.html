@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gil's Arena" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Gil's Arena Fantasy Tracker (2026–27)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2a303d;
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-2: #f0f2f5;
+      --border: #e2e6ee;
+      --text: #111827;
+      --muted: #667085;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+      padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover { background: var(--surface-2); }
+    .btn:active { transform: translateY(1px); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 16px 0;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Summary bar */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 3px;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Standings list */
+    .standings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .team-card.open { border-color: var(--accent); }
+
+    .team-header {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 40px 1fr auto 22px;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .team-header:hover { background: var(--surface-2); }
+
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+    }
+
+    .rank-1 { background: var(--amber-soft); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+    .rank-2 { background: var(--accent-soft); color: var(--accent); border-color: rgba(59, 130, 246, 0.35); }
+    .rank-3 { background: var(--green-soft); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+
+    .manager-info { min-width: 0; }
+    .manager-name {
+      font-size: 1.02rem;
+      font-weight: 750;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .manager-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .score-col { text-align: right; }
+    .score-main {
+      font-size: 1.28rem;
+      font-weight: 850;
+      font-family: var(--mono);
+      letter-spacing: -0.02em;
+    }
+
+    .score-gap {
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+
+    .score-gap.leader { color: var(--green); font-weight: 700; }
+
+    .chevron {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .team-card.open .chevron { transform: rotate(180deg); }
+
+    /* Progress bar under team header */
+    .bar-track {
+      height: 3px;
+      background: var(--surface-2);
+      width: 100%;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+
+    .team-card:first-child .bar-fill { background: var(--green); }
+
+    /* Roster details */
+    .roster-panel {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 14px;
+    }
+
+    .team-card.open .roster-panel { display: block; }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 12px 0 6px;
+      padding: 4px 8px;
+      background: var(--surface-2);
+      border-radius: 7px;
+    }
+
+    .section-divider:first-child { margin-top: 2px; }
+    .section-divider.counting { color: var(--green); background: var(--green-soft); }
+
+    /* Desktop table vs Mobile cards */
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .roster-table th {
+      text-align: right;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .roster-table th:first-child,
+    .roster-table td:first-child { text-align: left; }
+
+    .roster-table td {
+      text-align: right;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      white-space: nowrap;
+    }
+
+    .roster-table tr:last-child td { border-bottom: 0; }
+    .roster-table tr.bench-row { opacity: 0.72; }
+
+    .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--sans);
+      white-space: normal;
+      min-width: 180px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .avatar-fallback {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .p-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .p-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-family: var(--sans);
+    }
+
+    .badge-inj { background: var(--red-soft); color: var(--red); }
+    .badge-top { background: var(--green-soft); color: var(--green); }
+    .badge-bench { background: var(--surface-2); color: var(--muted); }
+
+    .fpts-strong { font-weight: 800; color: var(--text); font-size: 0.92rem; }
+
+    .mobile-stat-strip {
+      display: none;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 3px;
+    }
+
+    @media (max-width: 820px) {
+      .hide-mobile { display: none; }
+      .mobile-stat-strip { display: block; }
+      .player-cell { min-width: 0; }
+      .roster-table td, .roster-table th { padding: 8px 4px; }
+      .team-header { padding: 12px; gap: 10px; }
+      .score-main { font-size: 1.12rem; }
+    }
+
+    /* Controls for All 64 Players tab */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .input, .select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-family: var(--sans);
+    }
+
+    .input { flex: 1 1 200px; min-width: 160px; }
+    .select { flex: 0 1 auto; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    /* Chart panel */
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .pill-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 380px;
+      width: 100%;
+    }
+
+    @media (max-width: 600px) {
+      .chart-box { height: 320px; }
+    }
+
+    .notice {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Rules grid */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .scoring-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px;
+    }
+
+    .score-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .score-chip .k { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+    .score-chip .v { font-size: 1.2rem; font-weight: 850; font-family: var(--mono); margin-top: 2px; }
+    .pos-val { color: var(--green); }
+    .neg-val { color: var(--red); }
+
+    .hidden { display: none !important; }
+
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1 id="league-title">Gil's Arena Fantasy League</h1>
+        <div class="subtitle" id="updated-text">Loading 2026–27 stats...</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="refresh-btn" type="button" title="Reload latest data">↻ Reload</button>
+        <button class="btn" id="theme-btn" type="button" title="Toggle light/dark mode">◐ Theme</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="standings" type="button">Standings</button>
+      <button class="tab-btn" data-tab="players" type="button">All 64 Players</button>
+      <button class="tab-btn" data-tab="trends" type="button">Charts & Race</button>
+      <button class="tab-btn" data-tab="rules" type="button">Scoring & Rules</button>
+    </nav>
+
+    <main id="error-box" class="notice hidden"></main>
+
+    <!-- STANDINGS TAB -->
+    <section id="tab-standings">
+      <div class="summary-grid" id="summary-grid"></div>
+      <div class="standings-list" id="standings-list"></div>
+    </section>
+
+    <!-- ALL PLAYERS TAB -->
+    <section id="tab-players" class="hidden">
+      <div class="controls">
+        <input id="player-search" class="input" type="search" placeholder="Search player, NBA team, or manager..." />
+        <select id="manager-filter" class="select">
+          <option value="ALL">All Managers</option>
+        </select>
+        <select id="status-filter" class="select">
+          <option value="ALL">Top 5 + Bench</option>
+          <option value="COUNTING">Top 5 Only</option>
+          <option value="BENCH">Bench Only</option>
+        </select>
+        <select id="sort-select" class="select">
+          <option value="fpts">Sort: Total FPTS</option>
+          <option value="fppg">Sort: FPTS / Game</option>
+          <option value="pick">Sort: Draft Pick</option>
+          <option value="gp">Sort: Games Played</option>
+          <option value="pts">Sort: Points</option>
+          <option value="reb">Sort: Rebounds</option>
+          <option value="ast">Sort: Assists</option>
+          <option value="stl">Sort: Steals</option>
+          <option value="blk">Sort: Blocks</option>
+        </select>
+      </div>
+      <div class="card">
+        <table class="roster-table" id="all-players-table"></table>
+      </div>
+    </section>
+
+    <!-- TRENDS / CHART TAB -->
+    <section id="tab-trends" class="hidden">
+      <div class="card">
+        <div class="chart-controls">
+          <strong id="chart-title">Top 5 vs. Bench Breakdown</strong>
+          <div class="pill-group" id="trend-toggle">
+            <button class="pill-btn active" data-mode="scores" type="button">Total FPTS</button>
+            <button class="pill-btn" data-mode="ranks" type="button">League Rank</button>
+          </div>
+        </div>
+        <div id="chart-note" class="notice hidden"></div>
+        <div class="chart-box">
+          <canvas id="trend-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- RULES TAB -->
+    <section id="tab-rules" class="hidden">
+      <div class="rules-grid">
+        <div class="stat-card">
+          <div class="stat-label">01 · Roster Size</div>
+          <div class="stat-value">8 Players</div>
+          <div class="stat-sub">64 total picks across 8 managers (snake draft)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">02 · Best-Ball Cutoff</div>
+          <div class="stat-value">Top 5 Count</div>
+          <div class="stat-sub">Each manager's top 5 total scorers combine for team score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">03 · Scoring Formula</div>
+          <div class="stat-value">How it's calculated</div>
+          <div class="stat-sub">Calculated automatically from official regular-season totals</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">04 · Winner</div>
+          <div class="stat-value">#1 Wins</div>
+          <div class="stat-sub">Highest Top-5 combined score at the end of the regular season</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:10px;">Fantasy Point Values</div>
+        <div class="scoring-grid" id="scoring-grid"></div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Auto-updated 4× daily via GitHub Actions · Data sourced from ESPN NBA Regular Season Stats<br />
+      Unofficial, non-commercial fan tracker — not affiliated with Gil's Arena, Playmaker, Polymarket, the NBA, or ESPN.
+    </div>
+  </div>
+
+  <script>
+    const TEAM_COLORS = [
+      "#3b82f6", "#22c55e", "#f59e0b", "#ef4444",
+      "#a855f7", "#06b6d4", "#ec4899", "#84cc16"
+    ];
+
+    let appData = null;
+    let historyData = { snapshots: [] };
+    let expandedManager = null;
+    let activeTab = "standings";
+    let trendMode = "scores";
+    let chartInstance = null;
+
+    const esc = (str) => String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+    const fmtNum = (n) => Number(n || 0).toLocaleString();
+
+    function initials(name) {
+      return String(name || "?")
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0] || "")
+        .join("")
+        .toUpperCase();
+    }
+
+    function formatLocalTime(iso) {
+      if (!iso) return "Unknown";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short"
+      }).format(d);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = theme === "light" ? "#f5f6f8" : "#0f1115";
+      localStorage.setItem("ga-theme", theme);
+      if (activeTab === "trends" && appData) renderChart();
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("ga-theme");
+      if (saved === "light" || saved === "dark") {
+        applyTheme(saved);
+      } else {
+        const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        applyTheme(prefersLight ? "light" : "dark");
+      }
+    }
+
+    function avatarHtml(p) {
+      if (p.headshot) {
+        return `<img class="avatar" src="${esc(p.headshot)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'avatar-fallback\\'>${esc(initials(p.name))}</div>'">`;
+      }
+      return `<div class="avatar-fallback">${esc(initials(p.name))}</div>`;
+    }
+
+    function renderSummary() {
+      const teams = appData.teams || [];
+      if (!teams.length) return;
+      const leader = teams[0];
+      const runnerUp = teams[1];
+      const allPlayers = teams.flatMap((t) => t.players.map((p) => ({ ...p, manager: t.manager })));
+      const mvp = [...allPlayers].sort((a, b) => b.fpts - a.fpts)[0];
+      const topBench = [...allPlayers].filter((p) => !p.counting).sort((a, b) => b.fpts - a.fpts)[0];
+
+      const leadMargin = runnerUp ? leader.total_fpts - runnerUp.total_fpts : 0;
+
+      document.getElementById("summary-grid").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Current Leader</div>
+          <div class="stat-value">${esc(leader.manager)}</div>
+          <div class="stat-sub">${fmtNum(leader.total_fpts)} FPTS (+${fmtNum(leadMargin)} over #2)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Draft MVP</div>
+          <div class="stat-value">${esc(mvp ? mvp.name : "—")}</div>
+          <div class="stat-sub">${mvp ? `${fmtNum(mvp.fpts)} FPTS · ${esc(mvp.manager)}` : ""}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Best Bench Player</div>
+          <div class="stat-value">${esc(topBench ? topBench.name : "—")}</div>
+          <div class="stat-sub">${topBench ? `${fmtNum(topBench.fpts)} FPTS · ${esc(topBench.manager)}` : ""}</div>
+        </div>
+      `;
+    }
+
+    function renderPlayerRow(p, showManager = false) {
+      const s = p.stats || {};
+      const injBadge = p.injury ? `<span class="badge badge-inj">${esc(p.injury)}</span>` : "";
+      const roleBadge = showManager
+        ? `<span class="badge ${p.counting ? "badge-top" : "badge-bench"}">${p.counting ? "Top 5" : "Bench"}</span>`
+        : "";
+      const metaParts = [
+        `#${esc(p.pick)}`,
+        p.team ? esc(p.team) : null,
+        p.pos ? esc(p.pos) : null,
+        showManager ? esc(p.manager) : null
+      ].filter(Boolean).join(" · ");
+
+      return `
+        <tr class="${p.counting ? "" : "bench-row"}">
+          <td>
+            <div class="player-cell">
+              ${avatarHtml(p)}
+              <div>
+                <div class="p-name">${esc(p.name)} ${injBadge} ${roleBadge}</div>
+                <div class="p-sub">${metaParts}</div>
+                <div class="mobile-stat-strip">
+                  ${s.pts}P · ${s.reb}R · ${s.ast}A · ${s.stl}S · ${s.blk}B · ${s.fgm}/${s.fga} FG · ${s.tov} TO
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>${p.gp}</td>
+          <td class="fpts-strong">${fmtNum(p.fpts)}</td>
+          <td>${Number(p.fppg || 0).toFixed(1)}</td>
+          <td class="hide-mobile">${fmtNum(s.pts)}</td>
+          <td class="hide-mobile">${fmtNum(s.tpm)}</td>
+          <td class="hide-mobile">${s.fgm}-${s.fga}</td>
+          <td class="hide-mobile">${s.ftm}-${s.fta}</td>
+          <td class="hide-mobile">${fmtNum(s.reb)}</td>
+          <td class="hide-mobile">${fmtNum(s.ast)}</td>
+          <td class="hide-mobile">${fmtNum(s.stl)}</td>
+          <td class="hide-mobile">${fmtNum(s.blk)}</td>
+          <td class="hide-mobile">${fmtNum(s.tov)}</td>
+        </tr>
+      `;
+    }
+
+    function tableHeaderHtml() {
+      return `
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>GP</th>
+            <th>FPTS</th>
+            <th>FPPG</th>
+            <th class="hide-mobile">PTS</th>
+            <th class="hide-mobile">3PM</th>
+            <th class="hide-mobile">FG</th>
+            <th class="hide-mobile">FT</th>
+            <th class="hide-mobile">REB</th>
+            <th class="hide-mobile">AST</th>
+            <th class="hide-mobile">STL</th>
+            <th class="hide-mobile">BLK</th>
+            <th class="hide-mobile">TOV</th>
+          </tr>
+        </thead>
+      `;
+    }
+
+    function renderStandings() {
+      const teams = appData.teams || [];
+      const maxPts = Math.max(1, ...teams.map((t) => t.total_fpts));
+
+      const html = teams.map((t) => {
+        const isOpen = expandedManager === t.manager;
+        const pct = Math.max(4, Math.round((t.total_fpts / maxPts) * 100));
+        const rankCls = t.rank <= 3 ? `rank-${t.rank}` : "";
+        const gapHtml = t.rank === 1
+          ? `<div class="score-gap leader">LEADER</div>`
+          : `<div class="score-gap">-${fmtNum(t.behind_leader)} behind #1</div>`;
+
+        const counting = t.players.filter((p) => p.counting);
+        const bench = t.players.filter((p) => !p.counting);
+
+        return `
+          <article class="team-card ${isOpen ? "open" : ""}" data-manager="${esc(t.manager)}">
+            <button class="team-header" type="button" aria-expanded="${isOpen}">
+              <div class="rank-badge ${rankCls}">#${t.rank}</div>
+              <div class="manager-info">
+                <div class="manager-name">${esc(t.manager)}</div>
+                <div class="manager-meta">
+                  <span>Bench: ${fmtNum(t.bench_fpts)}</span>
+                  <span>#5 vs #6 gap: ${fmtNum(t.cutoff_gap)}</span>
+                </div>
+              </div>
+              <div class="score-col">
+                <div class="score-main">${fmtNum(t.total_fpts)}</div>
+                ${gapHtml}
+              </div>
+              <div class="chevron">▼</div>
+            </button>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="roster-panel">
+              <div class="section-divider counting">
+                <span>Top 5 · Counting Toward Total</span>
+                <span>${fmtNum(t.total_fpts)} FPTS</span>
+              </div>
+              <table class="roster-table">
+                ${tableHeaderHtml()}
+                <tbody>${counting.map((p) => renderPlayerRow(p, false)).join("")}</tbody>
+              </table>
+              <div class="section-divider">
+                <span>Bench · Not Counting (Cutoff Gap: ${fmtNum(t.cutoff_gap)} FPTS)</span>
+                <span>${fmtNum(t.bench_fpts)} FPTS</span>
+              </div>
+              <table class="roster-table">
+                ${tableHeaderHtml()}
+                <tbody>${bench.map((p) => renderPlayerRow(p, false)).join("")}</tbody>
+              </table>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      const container = document.getElementById("standings-list");
+      container.innerHTML = html;
+
+      container.querySelectorAll(".team-header").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mgr = btn.closest(".team-card").dataset.manager;
+          expandedManager = expandedManager === mgr ? null : mgr;
+          renderStandings();
+        });
+      });
+    }
+
+    function populateManagerFilter() {
+      const sel = document.getElementById("manager-filter");
+      const current = sel.value;
+      const options = [`<option value="ALL">All Managers</option>`]
+        .concat(appData.teams.map((t) => `<option value="${esc(t.manager)}">${esc(t.manager)}</option>`));
+      sel.innerHTML = options.join("");
+      if ([...sel.options].some((o) => o.value === current)) sel.value = current;
+    }
+
+    function renderAllPlayers() {
+      const query = document.getElementById("player-search").value.trim().toLowerCase();
+      const mgr = document.getElementById("manager-filter").value;
+      const status = document.getElementById("status-filter").value;
+      const sortKey = document.getElementById("sort-select").value;
+
+      let rows = appData.teams.flatMap((t) =>
+        t.players.map((p) => ({ ...p, manager: t.manager }))
+      );
+
+      if (mgr !== "ALL") rows = rows.filter((p) => p.manager === mgr);
+      if (status === "COUNTING") rows = rows.filter((p) => p.counting);
+      if (status === "BENCH") rows = rows.filter((p) => !p.counting);
+      if (query) {
+        rows = rows.filter((p) =>
+          p.name.toLowerCase().includes(query) ||
+          (p.team || "").toLowerCase().includes(query) ||
+          p.manager.toLowerCase().includes(query)
+        );
+      }
+
+      rows.sort((a, b) => {
+        if (sortKey === "pick") return a.pick.localeCompare(b.pick);
+        if (sortKey === "fpts") return b.fpts - a.fpts;
+        if (sortKey === "fppg") return b.fppg - a.fppg;
+        if (sortKey === "gp") return b.gp - a.gp;
+        return (b.stats?.[sortKey] || 0) - (a.stats?.[sortKey] || 0);
+      });
+
+      const table = document.getElementById("all-players-table");
+      table.innerHTML = `
+        ${tableHeaderHtml()}
+        <tbody>
+          ${rows.length
+            ? rows.map((p) => renderPlayerRow(p, true)).join("")
+            : `<tr><td colspan="13" style="text-align:center; padding:24px; color:var(--muted);">No players match your filters.</td></tr>`}
+        </tbody>
+      `;
+    }
+
+    function renderRules() {
+      const scoring = appData.scoring || {};
+      const labels = {
+        PTS: "Point", "3PM": "3-Pointer Made", FGA: "FG Attempt", FGM: "FG Made",
+        FTA: "FT Attempt", FTM: "FT Made", REB: "Rebound", AST: "Assist",
+        STL: "Steal", BLK: "Block", TOV: "Turnover"
+      };
+      document.getElementById("scoring-grid").innerHTML = Object.entries(scoring).map(([k, v]) => {
+        const cls = v >= 0 ? "pos-val" : "neg-val";
+        const sign = v > 0 ? `+${v}` : `${v}`;
+        return `
+          <div class="score-chip">
+            <div class="k">${esc(k)} · ${esc(labels[k] || "")}</div>
+            <div class="v ${cls}">${sign}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById("trend-canvas");
+      const noteEl = document.getElementById("chart-note");
+      const titleEl = document.getElementById("chart-title");
+      const toggleEl = document.getElementById("trend-toggle");
+
+      if (typeof Chart === "undefined") {
+        noteEl.textContent = "Chart library could not load (check network/adblocker). Standings and player stats still work normally.";
+        noteEl.classList.remove("hidden");
+        return;
+      }
+
+      if (chartInstance) {
+        chartInstance.destroy();
+        chartInstance = null;
+      }
+
+      const styles = getComputedStyle(document.documentElement);
+      const textColor = styles.getPropertyValue("--text").trim();
+      const mutedColor = styles.getPropertyValue("--muted").trim();
+      const gridColor = styles.getPropertyValue("--border").trim();
+
+      const snaps = (historyData && historyData.snapshots) ? historyData.snapshots : [];
+
+      if (snaps.length < 2) {
+        toggleEl.classList.add("hidden");
+        titleEl.textContent = "Top 5 Counting vs. Bench Points";
+        noteEl.textContent = "Daily history tracking started today! Once tomorrow's automatic snapshot runs, this view will unlock interactive season race & rank trend lines.";
+        noteEl.classList.remove("hidden");
+
+        const teams = appData.teams;
+        chartInstance = new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels: teams.map((t) => `#${t.rank} ${t.manager}`),
+            datasets: [
+              {
+                label: "Top 5 (Counting)",
+                data: teams.map((t) => t.total_fpts),
+                backgroundColor: "#3b82f6",
+                borderRadius: 6
+              },
+              {
+                label: "Bench (3 Players)",
+                data: teams.map((t) => t.bench_fpts),
+                backgroundColor: "rgba(152, 162, 179, 0.35)",
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                stacked: true,
+                ticks: { color: mutedColor },
+                grid: { color: gridColor }
+              },
+              y: {
+                stacked: true,
+                ticks: { color: textColor, font: { weight: "600" } },
+                grid: { display: false }
+              }
+            },
+            plugins: {
+              legend: { labels: { color: textColor } }
+            }
+          }
+        });
+        return;
+      }
+
+      toggleEl.classList.remove("hidden");
+      noteEl.classList.add("hidden");
+      titleEl.textContent = trendMode === "ranks" ? "League Rank Over Time" : "Top 5 FPTS Race Over Time";
+
+      const labels = snaps.map((s) => s.date);
+      const managers = appData.teams.map((t) => t.manager);
+      const datasets = managers.map((mgr, idx) => ({
+        label: mgr,
+        data: snaps.map((s) => (trendMode === "ranks" ? s.ranks?.[mgr] : s.scores?.[mgr]) ?? null),
+        borderColor: TEAM_COLORS[idx % TEAM_COLORS.length],
+        backgroundColor: TEAM_COLORS[idx % TEAM_COLORS.length],
+        tension: 0.25,
+        borderWidth: 2.5,
+        pointRadius: snaps.length > 25 ? 0 : 3,
+        pointHoverRadius: 5
+      }));
+
+      chartInstance = new Chart(canvas, {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            x: {
+              ticks: { color: mutedColor, maxTicksLimit: 8 },
+              grid: { color: gridColor }
+            },
+            y: {
+              reverse: trendMode === "ranks",
+              min: trendMode === "ranks" ? 1 : undefined,
+              max: trendMode === "ranks" ? 8 : undefined,
+              ticks: {
+                color: mutedColor,
+                stepSize: trendMode === "ranks" ? 1 : undefined
+              },
+              grid: { color: gridColor }
+            }
+          },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: textColor, usePointStyle: true, boxWidth: 8 }
+            }
+          }
+        }
+      });
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      ["standings", "players", "trends", "rules"].forEach((id) => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
+      });
+      if (tab === "trends" && appData) renderChart();
+    }
+
+    async function loadData() {
+      const btn = document.getElementById("refresh-btn");
+      const errBox = document.getElementById("error-box");
+      btn.disabled = true;
+      btn.textContent = "↻ Loading...";
+      errBox.classList.add("hidden");
+
+      try {
+        const bust = Date.now();
+        const [dataRes, histRes] = await Promise.all([
+          fetch(`./data.json?t=${bust}`, { cache: "no-store" }),
+          fetch(`./history.json?t=${bust}`, { cache: "no-store" }).catch(() => null)
+        ]);
+
+        if (!dataRes.ok) throw new Error(`Could not load data.json (HTTP ${dataRes.status})`);
+        appData = await dataRes.json();
+
+        if (histRes && histRes.ok) {
+          historyData = await histRes.json();
+        }
+
+        document.getElementById("league-title").textContent = `${appData.league} (${appData.season})`;
+        document.getElementById("updated-text").textContent = `Updated ${formatLocalTime(appData.updated_at)}`;
+
+        if (expandedManager === null && appData.teams?.length) {
+          expandedManager = appData.teams[0].manager;
+        }
+
+        renderSummary();
+        renderStandings();
+        populateManagerFilter();
+        renderAllPlayers();
+        renderRules();
+        if (activeTab === "trends") renderChart();
+      } catch (err) {
+        errBox.textContent = `Error loading stats: ${err.message}. Make sure the GitHub Action has run at least once so data.json exists.`;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Reload";
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll("#trend-toggle .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        trendMode = btn.dataset.mode;
+        document.querySelectorAll("#trend-toggle .pill-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === trendMode);
+        });
+        renderChart();
+      });
+    });
+
+    ["player-search", "manager-filter", "status-filter", "sort-select"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderAllPlayers);
+      document.getElementById(id).addEventListener("change", renderAllPlayers);
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", loadData);
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    initTheme();
+    loadData();
+  </script>
+</body>
+</html>
