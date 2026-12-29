@@ -146,16 +146,16 @@
     },
     {
       "date": "2026-12-29",
-      "updated_at": "2026-12-29T09:11:40Z",
+      "updated_at": "2026-12-29T15:00:52Z",
       "scores": {
-        "Gilbert Arenas": 6827,
-        "Baron Davis": 6583,
-        "Brendan Haywood": 6446,
+        "Gilbert Arenas": 6876,
+        "Baron Davis": 6657,
+        "Brendan Haywood": 6539,
         "Iman Shumpert": 5900,
-        "Danny Green": 5730,
-        "DeMarcus Cousins": 5248,
-        "Nick Young": 5178,
-        "Evan Turner": 5160
+        "Danny Green": 5746,
+        "DeMarcus Cousins": 5330,
+        "Evan Turner": 5249,
+        "Nick Young": 5205
       },
       "ranks": {
         "Gilbert Arenas": 1,
@@ -164,8 +164,8 @@
         "Iman Shumpert": 4,
         "Danny Green": 5,
         "DeMarcus Cousins": 6,
-        "Nick Young": 7,
-        "Evan Turner": 8
+        "Evan Turner": 7,
+        "Nick Young": 8
       }
     }
   ]
