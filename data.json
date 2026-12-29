@@ -2,7 +2,7 @@
   "league": "Gil's Arena Fantasy League",
   "season": "2026-27",
   "top_n_count": 5,
-  "updated_at": "2026-12-28T20:55:41Z",
+  "updated_at": "2026-12-29T04:19:48Z",
   "scoring": {
     "PTS": 1,
     "3PM": 1,
@@ -267,7 +267,7 @@
           "team": "OKC",
           "pos": "G",
           "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4278073.png",
-          "injury": "Day-To-Day",
+          "injury": "",
           "gp": 30,
           "fpts": 1452,
           "fppg": 48.4,
