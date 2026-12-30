@@ -2,7 +2,7 @@
   "league": "Gil's Arena Fantasy League",
   "season": "2026-27",
   "top_n_count": 5,
-  "updated_at": "2026-12-30T03:03:13Z",
+  "updated_at": "2026-12-30T09:03:50Z",
   "scoring": {
     "PTS": 1,
     "3PM": 1,
@@ -463,7 +463,7 @@
           "team": "PHI",
           "pos": "G",
           "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3917376.png",
-          "injury": "Out",
+          "injury": "Day-To-Day",
           "gp": 21,
           "fpts": 698,
           "fppg": 33.24,
