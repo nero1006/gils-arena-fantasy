@@ -239,6 +239,30 @@
         "Evan Turner": 7,
         "Nick Young": 8
       }
+    },
+    {
+      "date": "2027-01-02",
+      "updated_at": "2027-01-02T02:59:12Z",
+      "scores": {
+        "Gilbert Arenas": 7151,
+        "Baron Davis": 7001,
+        "Brendan Haywood": 6781,
+        "Iman Shumpert": 6180,
+        "Danny Green": 5987,
+        "DeMarcus Cousins": 5693,
+        "Evan Turner": 5486,
+        "Nick Young": 5478
+      },
+      "ranks": {
+        "Gilbert Arenas": 1,
+        "Baron Davis": 2,
+        "Brendan Haywood": 3,
+        "Iman Shumpert": 4,
+        "Danny Green": 5,
+        "DeMarcus Cousins": 6,
+        "Evan Turner": 7,
+        "Nick Young": 8
+      }
     }
   ]
 }
